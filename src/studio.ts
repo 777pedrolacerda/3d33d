@@ -76,7 +76,11 @@ function floor(scene: T.Scene) {
 }
 
 export function studio(canvas: HTMLCanvasElement, onPick: (id?: Part) => void, onOrbit: () => void) {
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  // Some integrated GPUs can only allocate a context without multisampling.
+  const context = canvas.getContext('webgl2', {alpha:true, antialias:true})
+    ?? canvas.getContext('webgl2', {alpha:true, antialias:false})
+  if (!context) throw new Error('WebGL 2 indisponível')
+  const renderer = new T.WebGLRenderer({ canvas, context, alpha: true })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
   const scene = new T.Scene(),
@@ -239,7 +243,7 @@ export function studio(canvas: HTMLCanvasElement, onPick: (id?: Part) => void, o
     const oldFit = fit()
     width = canvas.clientWidth
     height = canvas.clientHeight
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio * (width < 1600 ? 1.38 : 1)))
+    renderer.setPixelRatio(Math.min(2, Math.sqrt(3500000 / (width * height)), window.devicePixelRatio * (width < 1600 ? 1.38 : 1)))
     renderer.setSize(width, height, false)
     const shift = width < 620 || height < 440 ? 0 : Math.min(40, height * 0.054)
     camera.setViewOffset(width, height, 0, shift, width, height)
@@ -277,6 +281,16 @@ export function studio(canvas: HTMLCanvasElement, onPick: (id?: Part) => void, o
     )
     const hits = ray.intersectObject(root, true).map((h) => h.object.parent!.userData.id as Part)
     onPick(mode === 'transparent' ? (hits.find((id) => !housing.has(id)) ?? hits[0]) : hits[0])
+  })
+  canvas.addEventListener('webglcontextrestored', () => {
+    const generator = new T.PMREMGenerator(renderer)
+    const environment = new RoomEnvironment()
+    scene.environment?.dispose()
+    scene.environment = generator.fromScene(environment, 0.035).texture
+    generator.dispose()
+    environment.dispose()
+    dirty = true
+    document.querySelector<HTMLDialogElement>('#failure')?.close()
   })
   let last = 0,
     phase = true
@@ -346,7 +360,7 @@ export function studio(canvas: HTMLCanvasElement, onPick: (id?: Part) => void, o
       camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target)
       controls.update()
     },
-    png() {
+    async png() {
       render()
       const copy = document.createElement('canvas')
       copy.width = canvas.width
@@ -366,17 +380,19 @@ export function studio(canvas: HTMLCanvasElement, onPick: (id?: Part) => void, o
       c.fillStyle = bg
       c.fillRect(0, 0, r, copy.height)
       c.drawImage(canvas, 0, 0)
-      copy.toBlob((blob) => {
-        if (blob) save(blob, 'vista.png')
-      })
+      const blob = await new Promise<Blob | null>(resolve => copy.toBlob(resolve, 'image/png'))
+      if (!blob) throw new Error('PNG indisponível')
+      save(blob, 'vista.png')
     },
     async glb() {
+      const snapshotMode = mode
       const model = root.clone()
       model.traverse((o) => {
         if (o instanceof T.Mesh) {
           o.material = o.material.clone()
           // The fine grain is already in baseColor. Keep the export portable.
           o.material.bumpMap = null
+          o.material.bumpScale = 1
           if (!o.material.name.startsWith('LED-')) o.material.emissive.setHex(0)
           const glass = mode === 'transparent' && housing.has(o.parent!.userData.id)
           o.material.transparent = glass
@@ -385,7 +401,7 @@ export function studio(canvas: HTMLCanvasElement, onPick: (id?: Part) => void, o
       })
       const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js')
       const data = (await new GLTFExporter().parseAsync(model, { binary: true })) as ArrayBuffer
-      save(new Blob([data], { type: 'model/gltf-binary' }), mode + '.glb')
+      save(new Blob([data], { type: 'model/gltf-binary' }), snapshotMode + '.glb')
     },
   }
 }

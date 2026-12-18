@@ -1,6 +1,12 @@
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+import { viteSingleFile } from 'vite-plugin-singlefile'
+
+export default defineConfig(({mode}) => mode === 'offline' ? {
+  base: './',
+  plugins: [viteSingleFile()],
+  build: { outDir: 'dist-offline', reportCompressedSize: false },
+} : {
   base: './',
   build: {
     rollupOptions: {

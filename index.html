@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>F@ST 3896 · Modem Studio</title>
-    <link rel="icon" href="./cube.svg" />
+    <link rel="icon" href="./src/cube.svg?inline" />
   </head>
   <body>
     <header>
-      <div class="brand"><img src="./cube.svg" alt="" />Modem Studio</div>
+      <div class="brand"><img src="./src/cube.svg?inline" alt="" />Modem Studio</div>
       <div class="actions">
         <button id="help" aria-label="Ajuda" title="Ajuda">
           <i data-lucide="circle-help"></i><span>Ajuda</span>
@@ -75,6 +75,7 @@
           <circle cx="40" cy="40" r="4" fill="#8290a4" />
         </svg>
         <div class="foot">
+          <span id="illustration" hidden>Interior ilustrativo</span>
           <div class="modes floating">
             <button data-mode="assembled" aria-pressed="true"><i data-lucide="box"></i>Montado</button>
             <button data-mode="exploded" aria-pressed="false">
@@ -90,6 +91,7 @@
           </div>
         </div>
         <div id="notice" role="status" hidden></div>
+        <div id="loading" role="status">Preparando o modelo 3D…</div>
       </section>
       <aside>
         <div class="tabs">
@@ -162,6 +164,11 @@
         </div>
       </aside>
     </main>
+    <dialog id="failure" aria-labelledby="failure-title">
+      <h2 id="failure-title">Não foi possível exibir o modelo 3D</h2>
+      <p id="reason"></p>
+      <button id="retry">Tentar novamente</button>
+    </dialog>
     <dialog id="guide">
       <button id="close" aria-label="Fechar ajuda"><i data-lucide="x"></i></button>
       <h2>Como explorar o modem</h2>
@@ -186,6 +193,7 @@
         serve como guia de desmontagem.
       </p>
     </dialog>
+    <noscript>Ative o JavaScript para usar o visualizador.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

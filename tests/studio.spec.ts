@@ -12,7 +12,15 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
-  await page.goto('/')
+  const url = test.info().project.use.baseURL!
+  if (test.info().project.use.offline) {
+    // Feed the single HTML response from disk, with no network or asset server.
+    await page.route(url, route => route.fulfill({path:'dist-offline/index.html',contentType:'text/html'}))
+    page.on('request', request => {
+      if (request.url() !== url && /^(https?|file):/.test(request.url())) errors.push(request.url())
+    })
+  }
+  await page.goto(url)
   await expect(page.locator('#leds div[data-state="1"]')).toHaveCount(7)
 })
 test.afterEach(() => expect(errors).toEqual([]))
@@ -32,6 +40,7 @@ test('Câmera, seleção por raio, animação e navegação', async ({ page }) =
     y = dims.y + dims.height / 2
   const shot = () => canvas.screenshot()
   const start = await shot()
+  await page.screenshot({path:test.info().outputPath('studio.png')})
   await page.mouse.click(x, y)
   await expect(page.locator('#selection h2')).toHaveText('Carcaça direita')
   await page.click('#info')
@@ -60,12 +69,13 @@ test('Câmera, seleção por raio, animação e navegação', async ({ page }) =
   await page.click('[data-mode="exploded"]')
   await page.waitForTimeout(1200)
   const exploded = await shot()
+  await page.screenshot({path:test.info().outputPath('exploded.png')})
   expect(back.equals(exploded)).toBeFalsy()
   await page.click('[data-mode="assembled"]')
   await page.waitForTimeout(1200)
   expect(exploded.equals(await shot())).toBeFalsy()
   await page.click('#help')
-  await expect(page.locator('dialog')).toBeVisible()
+  await expect(page.locator('#guide')).toBeVisible()
   await page.click('#close')
   await page.click('#hide')
   await expect(page.locator('aside')).toBeHidden()

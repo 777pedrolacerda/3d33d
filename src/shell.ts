@@ -80,10 +80,10 @@ export function shell(b: Builder) {
       [66, 5, 9],
       [-106, 6, 7.7],
     ]) {
-      const end = start + (count - 1) * dy + 4.1
-      slab(start - 1, end + 1, -69, 66, seam, 21.7, 1.8)
+      // Recessed louvers leave a continuous air gap behind each slot.
       for (let j = 0; j < count; j++) {
         const y = start + j * dy
+        slab(y - 0.2, y + 2.75, -68, 65, seam, 22.25, 3.5, 0.2)
         if (j < count - 1) slab(y + 4.1, y + dy, -69, 66)
         for (const z of [-69, 62]) slab(y - 0.4, y + 4.5, z, z + 4)
         for (let z = -61; z <= 60; z += 7) slab(y - 0.4, y + 4.5, z, z + 1.15, seam, 23.45, 2, 0)
@@ -134,6 +134,16 @@ export function shell(b: Builder) {
     shape.quadraticCurveTo(-w / 2, 87, -w / 2, 66)
     shape.lineTo(-w / 2, -68)
     shape.quadraticCurveTo(-w / 2, -87, -w / 2 + 19, -87)
+    if (id === 'top') {
+      for (let j = -2; j <= 2; j++) {
+        const x = j * 8, half = 61 - 1.5 * Math.abs(j)
+        const slot = new T.Path()
+        slot.absarc(x, -9 - half, 1.8, 0, -PI, true)
+        slot.absarc(x, -9 + half, 1.8, PI, 0, true)
+        slot.closePath()
+        shape.holes.push(slot)
+      }
+    }
     add(
       id,
       new T.ExtrudeGeometry(shape, {
@@ -159,9 +169,7 @@ export function shell(b: Builder) {
   cap('top', seam, 116.55, 52.9, 1.6)
   cap('top', graphite, 118, 52.8, 0.85)
   for (let j = -2; j <= 2; j++) {
-    const len = 126 - 3 * Math.abs(j)
-    box('top', seam, [4.35, 1.3, len], [j * 8, 118.15, -9], 0.63)
-    for (let z = -65; z < 49; z += 8) box('top', dark, [4, 0.45, 0.8], [j * 8, 118.7, z])
+    for (let z = -65; z < 49; z += 8) box('top', dark, [5, 1.15, 1.2], [j * 8, 115.7, z])
   }
   for (let j = -3; j <= 3; j++) {
     const h = 3.3 - 0.28 * j * j

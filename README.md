@@ -4,7 +4,16 @@ Estúdio de visualização do gateway DOCSIS 3.1 da Claro no navegador. A aplica
 
 ![Visão em perspectiva do modem e painel dos LEDs](docs/estudio.png)
 
-## Execução
+## Testar sem instalar
+
+1. [Baixe o ZIP portátil](https://github.com/777pedrolacerda/3d33d/raw/refs/heads/codex/estudio-fast-3896/docs/Modem-Studio.zip).
+2. No Windows, clique com o botão direito no ZIP e escolha **Extrair Tudo**.
+3. Abra **Modem-Studio.html** com Chrome ou Edge atualizado, com WebGL 2 habilitado.
+4. Arraste o modem e clique em **Explodido**. Abra **Componentes** e escolha **Placa de circuito** para testar a seleção e ler a descrição.
+
+O HTML inclui as fontes, os ícones, o renderizador e o exportador GLB. Ele funciona independentemente do portal de prévia e dispensa login e servidor local. Se aparecer uma mensagem sobre WebGL, verifique a aceleração gráfica nas configurações do navegador e reinicie-o. Em computadores gerenciados que bloqueiam HTML local, use a versão hospedada ou o servidor de desenvolvimento autorizado.
+
+## Execução para desenvolvimento
 
 Use Node.js 22.12 ou superior e um navegador com WebGL 2 e aceleração de hardware. O desenvolvimento foi verificado com Node.js 24 e Chromium.
 
@@ -22,7 +31,7 @@ npm run build
 npm run preview
 ```
 
-O build verifica os tipos e cria a pasta `dist/`. Para hospedar, sirva essa pasta por HTTP ou HTTPS. A base relativa permite usar uma subpasta do domínio.
+O build verifica os tipos e cria duas versões. Para hospedar, sirva `dist/` por HTTP ou HTTPS. Para abrir diretamente, use `dist-offline/index.html`. Execute `python scripts/offline.py` com Python 3 para atualizar o ZIP em `docs/` após o build. A base relativa permite usar uma subpasta do domínio.
 
 ## Uso
 
@@ -56,6 +65,8 @@ npm test
 ```
 
 No Linux, se o Chromium já estiver instalado, use `CHROMIUM_PATH=/usr/bin/chromium npm test`. Os testes exercitam a interação por mouse, o painel, o layout móvel, a simulação, a seleção, as transições e os downloads. O validador glTF verifica o arquivo binário exportado. Os downloads de teste ficam em `test-results/`.
+
+Execute `npm run test:offline` para repetir a mesma suíte com a rede desativada. O Playwright responde à navegação inicial com o HTML portátil lido do disco e registra como falha qualquer tentativa de buscar recursos externos. Esse teste verifica o conteúdo do arquivo e independe das permissões de abertura de arquivos locais do sistema operacional.
 
 ## Organização
 

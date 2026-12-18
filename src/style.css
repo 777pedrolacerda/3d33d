@@ -819,3 +819,34 @@ dialog::backdrop {
     display: none;
   }
 }
+#loading {
+  position: absolute;
+  inset: 46% auto auto 50%;
+  transform: translateX(-50%);
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 22px #17213312;
+  white-space: nowrap;
+}
+#retry {
+  background: var(--blue);
+  color: white;
+  padding: 10px 16px;
+  margin-top: 20px;
+}
+#illustration {
+  background: #fffffff5;
+  color: #4d5b71;
+  font-size: 12px;
+  border: 1px solid #dae1ea;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+@media (max-height: 580px) {
+  #illustration { position: fixed; bottom: 48px; }
+}
+@media (max-width: 355px) {
+  .modes button {padding: 0 5px;gap: 3px}
+  .tabs {gap: 9px}
+}

@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter'
+import '@fontsource-variable/inter/wght.css'
 import './style.css'
 import {
   createIcons,
@@ -141,7 +141,7 @@ function init() {
       .forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)))
     choose()
     app.change(next)
-    if (mode !== 'assembled') notice('Componentes internos ilustrativos')
+    el('#illustration').hidden = mode === 'assembled'
   }
   function choose(id?: Part, focus = false) {
     if (id && focus && inside(id) && mode === 'assembled') change('transparent')
@@ -217,9 +217,13 @@ function init() {
       notice('Tela cheia indisponível neste navegador')
     }
   }
-  el('#png').onclick = () => {
-    app.png()
-    notice('Captura PNG gerada')
+  el('#png').onclick = async () => {
+    try {
+      await app.png()
+      notice('Captura PNG gerada')
+    } catch {
+      notice('Não foi possível capturar a imagem. Tente novamente.')
+    }
   }
   const glb = el<HTMLButtonElement>('#glb')
   glb.onclick = async () => {
@@ -242,10 +246,21 @@ function init() {
     }
   })
 }
+const failure = el<HTMLDialogElement>('#failure')
+el('#retry').onclick = () => location.reload()
+function showFailure(message: string) {
+  el('#loading').hidden = true
+  el('#reason').textContent = message
+  if (!failure.open) failure.showModal()
+}
+el('#scene').addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  showFailure('A conexão com o processador gráfico foi interrompida. Feche outras abas com gráficos 3D e tente novamente.')
+})
 try {
   init()
+  requestAnimationFrame(() => { el('#loading').hidden = true })
 } catch (error) {
   console.error(error)
-  el('#notice').hidden = false
-  el('#notice').textContent = 'Não foi possível iniciar o estúdio. Verifique o suporte a WebGL 2.'
+  showFailure('Abra o arquivo no Chrome ou Edge atualizado com WebGL 2. Em Configurações, procure “aceleração gráfica”, ative a opção e reinicie o navegador.')
 }
