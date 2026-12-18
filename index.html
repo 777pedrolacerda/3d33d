@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F@ST 3896 · Modem Studio</title>
+    <link rel="icon" href="./cube.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="./cube.svg" alt="" />Modem Studio</div>
+      <div class="actions">
+        <button id="help" aria-label="Ajuda" title="Ajuda">
+          <i data-lucide="circle-help"></i><span>Ajuda</span>
+        </button>
+        <b class="divider"></b>
+        <button id="png" aria-label="Capturar PNG" title="Capturar PNG">
+          <i data-lucide="camera"></i><span>Capturar PNG</span>
+        </button>
+        <button id="glb" aria-label="Exportar GLB" title="Exportar GLB">
+          <i data-lucide="download"></i><span>Exportar GLB</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="stage" aria-label="Área de visualização">
+        <canvas id="scene" aria-label="Modelo 3D interativo do Sagemcom F@ST 3896"></canvas>
+        <div class="title">
+          <div class="maker">SAGEMCOM</div>
+          <h1>F@ST 3896</h1>
+          <div class="tags"><span>DOCSIS 3.1</span><span>Wi-Fi 6</span></div>
+        </div>
+        <div class="corner">
+          <label class="view floating"
+            ><i data-lucide="box"></i><span id="angle">Perspectiva</span
+            ><select id="view" aria-label="Vista da câmera"></select
+            ><i data-lucide="chevron-down"></i
+          ></label>
+          <button class="floating" id="full" title="Tela cheia" aria-label="Tela cheia">
+            <i data-lucide="maximize"></i>
+          </button>
+          <button class="floating" id="show" title="Mostrar painel" aria-label="Mostrar painel">
+            <i data-lucide="panel-right-open"></i>
+          </button>
+        </div>
+        <div class="rail floating">
+          <button id="plus" title="Aproximar" aria-label="Aproximar"><i data-lucide="plus"></i></button>
+          <button id="minus" title="Afastar" aria-label="Afastar"><i data-lucide="minus"></i></button>
+          <hr />
+          <button id="home" title="Restaurar vista" aria-label="Restaurar vista">
+            <i data-lucide="scan"></i>
+          </button>
+          <button
+            id="spin"
+            title="Rotação automática"
+            aria-label="Rotação automática"
+            aria-pressed="false"
+          >
+            <i data-lucide="rotate-3d"></i>
+          </button>
+        </div>
+        <svg id="axes" viewBox="0 0 80 80" aria-label="Eixos de orientação">
+          <g color="#ed5960">
+            <line x1="40" y1="40" />
+            <text>X</text>
+          </g>
+          <g color="#19ae76">
+            <line x1="40" y1="40" />
+            <text>Y</text>
+          </g>
+          <g color="#337ef3">
+            <line x1="40" y1="40" />
+            <text>Z</text>
+          </g>
+          <circle cx="40" cy="40" r="4" fill="#8290a4" />
+        </svg>
+        <div class="foot">
+          <div class="modes floating">
+            <button data-mode="assembled" aria-pressed="true"><i data-lucide="box"></i>Montado</button>
+            <button data-mode="exploded" aria-pressed="false">
+              <i data-lucide="layers"></i>Explodido
+            </button>
+            <button data-mode="transparent" aria-pressed="false">
+              <i data-lucide="blend"></i>Transparente
+            </button>
+          </div>
+          <div class="tips">
+            <span><i data-lucide="mouse"></i>Girar</span><span><i data-lucide="move"></i>Mover</span
+            ><span><i data-lucide="mouse-pointer-2"></i>Selecionar</span>
+          </div>
+        </div>
+        <div id="notice" role="status" hidden></div>
+      </section>
+      <aside>
+        <div class="tabs">
+          <button id="info" aria-pressed="true"><i data-lucide="info"></i>Informações</button>
+          <button id="tree" aria-pressed="false"><i data-lucide="layers"></i>Componentes</button>
+          <button id="hide" title="Ocultar painel" aria-label="Ocultar painel">
+            <i data-lucide="panel-right-close"></i>
+          </button>
+        </div>
+        <div id="details" class="scroll">
+          <section class="specs">
+            <h2><i data-lucide="cpu"></i>Especificações</h2>
+            <dl>
+              <div>
+                <dt>Fabricante</dt>
+                <dd>Sagemcom</dd>
+              </div>
+              <div>
+                <dt>Modelo</dt>
+                <dd>F@ST 3896</dd>
+              </div>
+              <div>
+                <dt>Tecnologia</dt>
+                <dd>DOCSIS 3.1</dd>
+              </div>
+              <div>
+                <dt>Wi-Fi</dt>
+                <dd>Wi-Fi 6 (802.11ax)</dd>
+              </div>
+              <div>
+                <dt>Ethernet</dt>
+                <dd>3 × 1 Gb/s + 1 × 2,5 Gb/s</dd>
+              </div>
+              <div>
+                <dt>Telefonia</dt>
+                <dd>2 × RJ11</dd>
+              </div>
+              <div>
+                <dt>Entrada RF</dt>
+                <dd>Coaxial tipo F</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="simulation">
+            <h2>
+              <i data-lucide="activity"></i>Indicadores LED
+              <button
+                id="switch"
+                role="switch"
+                aria-checked="true"
+                aria-label="Simulação dos LEDs"
+              ></button>
+            </h2>
+            <label class="select"
+              ><select id="profile" aria-label="Estado do modem"></select
+              ><i data-lucide="chevron-down"></i
+            ></label>
+            <div id="leds"></div>
+          </section>
+        </div>
+        <div id="components" class="scroll" hidden>
+          <div id="selection" hidden>
+            <button id="clear" aria-label="Limpar seleção"><i data-lucide="x"></i></button>
+            <div class="eyebrow">PEÇA SELECIONADA</div>
+            <h2></h2>
+            <p></p>
+            <button id="focus"><i data-lucide="focus"></i>Focar na peça</button>
+          </div>
+          <div id="list"></div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="guide">
+      <button id="close" aria-label="Fechar ajuda"><i data-lucide="x"></i></button>
+      <h2>Como explorar o modem</h2>
+      <p>
+        Arraste para girar e use a roda para aproximar. Arraste com o botão direito para mover a câmera.
+        No celular, arraste com um dedo ou use dois dedos para mover e ampliar.
+      </p>
+      <p>
+        Clique no modelo ou abra <strong>Componentes</strong> para identificar e focar uma peça. Para ver
+        o interior, use <strong>Explodido</strong> ou <strong>Transparente</strong>.
+      </p>
+      <p>
+        Em <strong>Informações</strong>, alterne os estados dos LEDs. Os indicadores simulam o
+        funcionamento do gateway.
+      </p>
+      <p>
+        A captura PNG registra a vista atual. O GLB reúne as peças na posição atual e preserva o estado
+        instantâneo dos LEDs.
+      </p>
+      <p>
+        Referência externa do F@ST 3896 Claro. Dimensões aproximadas e interior ilustrativo. O modelo não
+        serve como guia de desmontagem.
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
